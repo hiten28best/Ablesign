@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
+    // --- Screens ---
+    match /screens/{screenId} {
+      function isValidScreen(data) {
+        return data.name is string && data.name.size() > 0 && data.name.size() <= 100
+            && data.ownerId == request.auth.uid
+            && data.status in ['online', 'offline', 'idle']
+            && data.orientation in ['landscape', 'portrait'];
+      }
+
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow get: if true; // Public screens can be read by player devices (pair code)
+      allow create: if isSignedIn() && isValidScreen(request.resource.data);
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && isValidScreen(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // --- Content ---
+    match /content/{contentId} {
+      function isValidContent(data) {
+        return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+            && data.ownerId == request.auth.uid
+            && data.type in ['image', 'video', 'text', 'ai-generated'];
+      }
+
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow get: if true; // Content can be read by player devices
+      allow create: if isSignedIn() && isValidContent(request.resource.data);
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && isValidContent(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // --- Schedules ---
+    match /schedules/{scheduleId} {
+      function isValidSchedule(data) {
+        return data.ownerId == request.auth.uid
+            && isValidId(data.screenId)
+            && isValidId(data.contentId);
+      }
+
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow get: if true; // Schedules can be read by player devices
+      allow create: if isSignedIn() && isValidSchedule(request.resource.data);
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && isValidSchedule(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

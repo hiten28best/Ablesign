@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Anton&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  
+  --color-primary: #CCFF00;
+  --color-accent: #00FF66;
+  --color-danger: #FF3D00;
+  --color-dark-bg: #0A0A0A;
+  --color-dark-surface: #0F0F0F;
+  --color-dark-card: #1A1A1A;
+}
+
+@layer base {
+  body {
+    @apply bg-[#0A0A0A] text-white font-sans h-full selection:bg-primary selection:text-black;
+  }
+}

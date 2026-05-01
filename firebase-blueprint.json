@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Screen": {
+      "title": "Screen",
+      "description": "A display screen for signage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["online", "offline", "idle"] },
+        "orientation": { "type": "string", "enum": ["landscape", "portrait"] },
+        "lastPing": { "type": "string", "format": "date-time" },
+        "currentContentId": { "type": "string" },
+        "pairCode": { "type": "string" }
+      },
+      "required": ["name", "ownerId", "status"]
+    },
+    "Content": {
+      "title": "Content",
+      "description": "Signage content asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video", "text", "ai-generated"] },
+        "url": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "meta": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "ownerId"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Content scheduling rules",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "screenId": { "type": "string" },
+        "contentId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "order": { "type": "number" }
+      },
+      "required": ["screenId", "contentId", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/screens/{screenId}": {
+      "schema": "Screen",
+      "description": "Registered screens"
+    },
+    "/content/{contentId}": {
+      "schema": "Content",
+      "description": "Content library items"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": "Schedule",
+      "description": "Content scheduling"
+    }
+  }
+}
